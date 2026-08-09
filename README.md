@@ -13,9 +13,22 @@
 
 Scans recently-active repos (modified within N days) for dirty/ahead state and writes status.json, so the SwiftBar plugin renders instantly. Stdlib only (git). Run on a schedule or let the plugin trigger it. Usage: python3 gitbar_refresh.py [--days 14] [--root PATH]
 
+## Installation
+
+Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
+
+```bash
+git clone https://github.com/SUDARSHANCHAUDHARI/GitBar.git
+cd GitBar
+```
+
 ## Requirements
 
 - SwiftBar or xbar (to run as a menu-bar plugin)
+
+## Tools catalog
+
+Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 
