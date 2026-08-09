@@ -13,6 +13,13 @@
 
 Scans recently-active repos (modified within N days) for dirty/ahead state and writes status.json, so the SwiftBar plugin renders instantly. Stdlib only (git). Run on a schedule or let the plugin trigger it. Usage: python3 gitbar_refresh.py [--days 14] [--root PATH]
 
+## Screenshot
+
+<!-- Add a screenshot at docs/screenshot.png, then uncomment:
+<p align="center"><img src="docs/screenshot.png" alt="GitBar screenshot" width="640"></p>
+-->
+_Screenshot coming soon._
+
 ## Installation
 
 Clone the private repository, then run the documented commands from its root. Install any dependencies listed under Requirements.
