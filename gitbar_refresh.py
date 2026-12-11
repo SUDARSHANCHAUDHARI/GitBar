@@ -2,8 +2,8 @@
 """
 gitbar_refresh.py — GitBar background refresher (SudarshanTechLabs)   [UNVERIFIED live]
 
-Scans recently-active repos (modified within N days) for dirty/ahead state and writes
-status.json, so the SwiftBar plugin renders instantly. Stdlib only (git). Run on a schedule
+Scans every repo under --root for dirty/ahead state (repos whose .git changed within --days
+are listed first) and writes status.json, so the SwiftBar plugin renders instantly. Stdlib only (git). Run on a schedule
 or let the plugin trigger it.
 
 Usage: python3 gitbar_refresh.py [--days 14] [--root PATH]
@@ -33,19 +33,20 @@ def git(repo, args):
 
 
 def active_repos(root: Path, days: int):
+    # every repo is returned: .git mtime misses working-tree edits, so days only orders the list
     cutoff = time.time() - days * 86400
     repos = []
     for dp, dn, _ in os.walk(root):
         if (Path(dp) / ".git").exists():
             try:
-                if (Path(dp) / ".git").stat().st_mtime >= cutoff:
-                    repos.append(Path(dp))
+                mtime = (Path(dp) / ".git").stat().st_mtime
             except OSError:
-                pass
+                mtime = 0
+            repos.append((mtime < cutoff, Path(dp)))
             dn[:] = []
             continue
         dn[:] = [d for d in dn if d not in PRUNE and not d.startswith(".")]
-    return repos
+    return [repo for _, repo in sorted(repos)]
 
 
 def main():
