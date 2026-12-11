@@ -18,13 +18,28 @@ STATUS = Path.home() / "Library" / "Application Support" / "GitBar" / "status.js
 # refresh in the background so the menu stays instant
 subprocess.Popen([PY, HELPER], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+
+def menu_text(s):
+    """Repo folder names are untrusted: a "|" would start SwiftBar params (bash=, href=),
+    a newline would add menu lines, and a leading "-" would make a separator or submenu."""
+    s = "".join(ch if ch.isprintable() else " " for ch in str(s))
+    return s.replace("|", "¦").lstrip("-") or "?"
+
+
+def count(v):
+    return v if isinstance(v, int) and v > 0 else 0
+
+
 try:
     data = json.loads(STATUS.read_text())
-    repos = data.get("repos", [])
+    repos = [
+        {"name": r.get("name", ""), "dirty": count(r.get("dirty")), "ahead": count(r.get("ahead"))}
+        for r in data.get("repos", [])
+        if isinstance(r, dict)
+    ]
 except Exception:
     repos = []
 
-dirty = sum(1 for r in repos if r["dirty"])
 print(f"🌿{(' ' + str(len(repos))) if repos else ''}")
 print("---")
 if not repos:
@@ -35,7 +50,7 @@ for r in sorted(repos, key=lambda x: -(x["dirty"] + x["ahead"])):
         bits.append(f"{r['dirty']} dirty")
     if r["ahead"]:
         bits.append(f"{r['ahead']} ahead")
-    print(f"{r['name']}  ({', '.join(bits)})")
+    print(f"{menu_text(r['name'])}  ({', '.join(bits)})")
 print("---")
 print("About GitBar")
 print("-- Version: 1.0")
