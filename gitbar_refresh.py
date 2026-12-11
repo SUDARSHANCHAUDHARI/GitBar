@@ -65,6 +65,10 @@ def main():
         m = re.search(r"\[ahead (\d+)", head)
         if m:
             ahead = int(m.group(1))
+        elif "..." not in head:
+            # no upstream: the header has no ahead count, so count commits on no remote
+            n = git(repo, ["rev-list", "--count", "HEAD", "--not", "--remotes"]).strip()
+            ahead = int(n) if n.isdigit() else 0
         if dirty or ahead:
             rows.append({"name": repo.name, "dirty": dirty, "ahead": ahead})
     STORE.mkdir(parents=True, exist_ok=True)
