@@ -9,6 +9,7 @@ or let the plugin trigger it.
 Usage: python3 gitbar_refresh.py [--days 14] [--root PATH]
 """
 import os
+import re
 import sys
 import json
 import time
@@ -22,7 +23,13 @@ PRUNE = {"node_modules", "build", ".gradle", "DerivedData", "Pods", ".next", "di
 
 
 def git(repo, args):
-    return subprocess.run(["git", "-C", str(repo)] + args, capture_output=True, text=True).stdout
+    # scanned repos may be untrusted: never let their .git/config start an fsmonitor command,
+    # and don't take index locks (or rewrite the index) behind the user's back
+    cmd = ["git", "-c", "core.fsmonitor=false", "--no-optional-locks", "-C", str(repo)] + args
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=20).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return ""
 
 
 def active_repos(root: Path, days: int):
@@ -55,14 +62,16 @@ def main():
         dirty = len([l for l in lines[1:] if l.strip()])
         head = lines[0] if lines else ""
         ahead = 0
-        import re
-        m = re.search(r"ahead (\d+)", head)
+        m = re.search(r"\[ahead (\d+)", head)
         if m:
             ahead = int(m.group(1))
         if dirty or ahead:
             rows.append({"name": repo.name, "dirty": dirty, "ahead": ahead})
     STORE.mkdir(parents=True, exist_ok=True)
-    STATUS.write_text(json.dumps({"repos": rows, "at": time.time()}))
+    # write then rename, so the plugin never reads a half-written file
+    tmp = STATUS.with_name(f"{STATUS.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps({"repos": rows, "at": time.time()}))
+    os.replace(tmp, STATUS)
     print(f"  {len(rows)} repos with changes written to {STATUS}")
 
 
