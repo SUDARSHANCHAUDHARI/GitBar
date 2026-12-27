@@ -14,6 +14,7 @@ from pathlib import Path
 HELPER = os.path.join(os.path.dirname(os.path.realpath(__file__)), "gitbar_refresh.py")
 PY = sys.executable or "/usr/bin/python3"
 STATUS = Path.home() / "Library" / "Application Support" / "GitBar" / "status.json"
+ROOT_CONF = STATUS.with_name("root.txt")
 
 # refresh in the background so the menu stays instant
 subprocess.Popen([PY, HELPER], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -42,7 +43,9 @@ except Exception:
 
 print(f"🌿{(' ' + str(len(repos))) if repos else ''}")
 print("---")
-if not repos:
+if not repos and not ROOT_CONF.exists():
+    print(f"Write your repos folder in: {ROOT_CONF}")
+elif not repos:
     print("All active repos clean (or first run)")
 for r in sorted(repos, key=lambda x: -(x["dirty"] + x["ahead"])):
     bits = []
@@ -56,6 +59,6 @@ print("About GitBar")
 print("-- Version: 1.0")
 print("-- Author: Sudarshan Chaudhari")
 print("-- Company: SudarshanTechLabs")
-print("-- © 2026 SudarshanTechLabs. All rights reserved.")
+print("-- © 2026 SudarshanTechLabs. MIT License.")
 print("-- sunny.sudarshan@gmail.com | href=mailto:sunny.sudarshan@gmail.com")
 print("Refresh | refresh=true")
