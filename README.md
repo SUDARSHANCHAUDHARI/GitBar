@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license">
 </p>
 
-> ⚠️ **v1.0 — written but not yet verified on-device.** Test on your machine before relying on it.
+> **Note:** the scripts are tested on macOS, but not yet inside SwiftBar itself.
 
 Scans recently-active repos (modified within N days) for dirty/ahead state and writes status.json, so the SwiftBar plugin renders instantly. Stdlib only (git). Run on a schedule or let the plugin trigger it. Usage: python3 gitbar_refresh.py [--days 14] [--root PATH]
 
@@ -30,13 +30,20 @@ git clone https://github.com/SUDARSHANCHAUDHARI/GitBar.git
 ln -sf "$PWD/GitBar/gitbar.5m.py" "$HOME/Library/Application Support/SwiftBar/Plugins/gitbar.5m.py"
 ```
 
+Tell GitBar which folder holds your repos:
+
+```bash
+mkdir -p "$HOME/Library/Application Support/GitBar"
+echo "$HOME/Projects" > "$HOME/Library/Application Support/GitBar/root.txt"
+```
+
 ## Requirements
 
 - SwiftBar or xbar (to run as a menu-bar plugin)
 
 ## Tools catalog
 
-Part of the private [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
+Part of the [SudarshanTechLabs Tools Catalog](https://github.com/SUDARSHANCHAUDHARI/ToolsCatalog), which tracks related utilities and portfolio readiness.
 
 ## About
 

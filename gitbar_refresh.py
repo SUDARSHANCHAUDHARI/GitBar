@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """
-gitbar_refresh.py — GitBar background refresher (SudarshanTechLabs)   [UNVERIFIED live]
+gitbar_refresh.py — GitBar background refresher (SudarshanTechLabs)
 
 Scans every repo under --root for dirty/ahead state (repos whose .git changed within --days
 are listed first) and writes status.json, so the SwiftBar plugin renders instantly. Stdlib only (git). Run on a schedule
 or let the plugin trigger it.
 
 Usage: python3 gitbar_refresh.py [--days 14] [--root PATH]
+Without --root, the folder is read from root.txt next to status.json.
 """
 import os
 import re
@@ -19,6 +20,7 @@ from pathlib import Path
 
 STORE = Path.home() / "Library" / "Application Support" / "GitBar"
 STATUS = STORE / "status.json"
+ROOT_CONF = STORE / "root.txt"
 PRUNE = {"node_modules", "build", ".gradle", "DerivedData", "Pods", ".next", "dist"}
 
 
@@ -49,13 +51,23 @@ def active_repos(root: Path, days: int):
     return [repo for _, repo in sorted(repos)]
 
 
+def configured_root():
+    try:
+        return ROOT_CONF.read_text().strip()
+    except OSError:
+        return ""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=int, default=14)
-    ap.add_argument("--root", default=str(Path.home() / "SUDARSHAN_CODE" / "sudarshan_repos"))
+    ap.add_argument("--root", default="", help=f"folder that holds your repos (default: read from {ROOT_CONF})")
     a = ap.parse_args()
+    root = Path(a.root or configured_root()).expanduser()
+    if not (a.root or configured_root()) or not root.is_dir():
+        sys.exit(f"  ✗ no repos folder: pass --root, or write its path in {ROOT_CONF}")
     rows = []
-    for repo in active_repos(Path(a.root), a.days):
+    for repo in active_repos(root, a.days):
         st = git(repo, ["status", "--porcelain=v1", "-b"])
         if not st:
             continue
